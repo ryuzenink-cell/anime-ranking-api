@@ -37,6 +37,25 @@ app.get('/animes/:id', (req, res) => {
     res.json(anime);
 });
 
+//POST - adiciona um novo anime
+app.post('/animes', (req, res) => {
+    const {name, ranking } = req.body;
+
+    if(!name || ranking === undefined){
+        return res.status(400).json({mensagem: 'Nome e ranking são obrigatórios'});
+    }
+
+    const novoAnime = {
+        id: animes.length + 1,
+        name,
+        ranking
+    }
+
+    animes.push(novoAnime);
+
+    res.status(201).json(novoAnime);
+});
+
 //Servidor ouvindo na porta 3000
 app.listen(port, () => {
     console.log(`Servidor rodando em http://localhost:${port}`);
