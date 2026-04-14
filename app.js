@@ -1,7 +1,7 @@
-const express = require('express');
+const express = require('express'); // Importação do framework EXPRESS
 
-const app = express();
-const port = 3000;
+const app = express(); // Código que cria uma instância no servidor
+const port = 3000;     //Pre definição da porta onde o servidor irá rodar 
 
 // Permite receber JSON no body das requisições
 app.use(express.json());
@@ -21,42 +21,69 @@ let animes = [
 ];
 
 //GET - lista todos os animes do catálogo
-app.get('/animes', (req, res) => {
-    res.json(animes);
+app.get('/animes', (req, res) => { 
+    res.json(animes); // Quando alguém acessar /animes, o servidor responderá com todos os dados do banco fake
 });
 
 //GET - busca animes pelo id
-app.get('/animes/:id', (req, res) => {
-    const id = Number(req.params.id);
-    const anime = animes.find(u => u.id === id);
+app.get('/animes/:id', (req, res) => {  // Definição da rota - Metodo PUT - id = parametro | GET obtem dados
+    const id = Number(req.params.id);   // 'req.params.id vem como string | Number() converte para número
+    const anime = animes.find(u => u.id === id);  // Busca no array o anime com o id escolhido
 
-    if(!anime){
+    if(!anime){  // BOA PRATICA - 404 = recurso não encontrado
         return res.status(404).json({ mensagem: 'Anime não encontrado' });
     }
 
-    res.json(anime);
+    res.json(anime);  // Retorna o anime buscado
 });
 
 //POST - adiciona um novo anime
-app.post('/animes', (req, res) => {
-    const {name, ranking } = req.body;
+app.post('/animes', (req, res) => {     // Definição da rota /animes - POST envia dados
+    const {name, ranking } = req.body;  // Extração dos dados enviados pelo cliente
 
-    if(!name || ranking === undefined){
+    // Garente que o cliente enviou dados validos  - 400 = requisição invalida
+    if(!name || ranking === undefined){  
         return res.status(400).json({mensagem: 'Nome e ranking são obrigatórios'});
     }
 
+    // Código que monta um novo registro
     const novoAnime = {
         id: animes.length + 1,
         name,
         ranking
     }
 
+    // Adiciona o novo registro no array simulando banco de dados
     animes.push(novoAnime);
 
+    // 201 = criado com sucesso + retorna o anime adicionado
     res.status(201).json(novoAnime);
 });
 
-//Servidor ouvindo na porta 3000
-app.listen(port, () => {
-    console.log(`Servidor rodando em http://localhost:${port}`);
+// PUT - atualizar anime da lista
+app.put('/animes/:id', (req, res) => {  // Definição da rota - Metodo PUT - id = parametro
+    const id = Number(req.params.id);   // 'req.params.id vem como string | Number() converte para número
+    const {name, ranking} = req.body;   // Coleta dos dados enviados pelo cliente
+
+    const anime = animes.find(u => u.id === id);   // Busca no array o anime com o id escolhido
+
+    // BOA PRATICA - 404 = recurso não encontrado
+    if(!anime){
+        return res.status(404).json({ mensagem: 'Anime não encontrado' });
+    }
+
+    // Garente que o cliente enviou dados validos  - 400 = requisição invalida
+    if(!name || ranking === undefined){
+        return res.status(400).json({mensagem: 'Nome e ranking são obrigatórios'});
+    }
+
+    anime.name = name;         // Modificação direta do objeto no array
+    anime.ranking = ranking;   // Modificação direta do objeto no array
+
+    res.json(anime);           // Retorna o anime atualizado
+});
+
+// Servidor ouvindo na porta 3000
+app.listen(port, () => {  // API passa a ouvir requisições na porta definida em 'port' (const port = 3000)
+    console.log(`Servidor rodando em http://localhost:${port}`);  // roda quando o servidor inicia com sucesso
 });
